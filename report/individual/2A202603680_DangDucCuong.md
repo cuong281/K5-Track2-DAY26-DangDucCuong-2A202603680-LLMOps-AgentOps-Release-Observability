@@ -78,7 +78,8 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
 - **Release** ([`audit_log.jsonl`](../../release/audit_log.jsonl)):
   - `rel-3fde7e25f2` — `release --candidate v2.yaml --judge-timeout 0.3` → **PAUSED**: judge chỉ chấm 13/20, coverage 65% < 90% ở cả baseline và candidate, production vẫn v1 ([log](../../submission/evidence/cp4-release-paused.txt), report `submission/reports/rel-3fde7e25f2-*.json`). Dù candidate trông tốt (97.4%) vẫn không được promote khi chưa đủ bằng chứng.
   - `rel-d3f62b421e` — `release --candidate v2.yaml` → **PROMOTED**, 5/5 check OK, production v1 → v2 ([log](../../submission/evidence/cp4-release-promoted.txt), report `submission/reports/rel-d3f62b421e-*.json`).
-- **PR có check `eval-gate` xanh:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/1 · ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
+- **PR có check `eval-gate` xanh:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/3 — run https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/actions/runs/48969816026 (Success) · ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
+  - PR gốc #1 (`cp4-v2` → `main`) đã merge nhưng **không có check** vì lúc đó repo chưa bật GitHub Actions (số run = 0). Sau khi bật Actions, tôi tái tạo đúng PR đó: PR #3 `cp4-v2-recheck` (commit `e053848`, chính commit đầu của PR #1) → base `ci-base-cp4` (commit `6768f79` = `main` trước PR #1, production v1). CI so v1 vs v2 → PASS.
 - **So sánh trace v1 và v2 trên cùng ticket** (release `rel-d3f62b421e`, ảnh [cp4-trace-v1-vs-v2.png](../../submission/evidence/cp4-trace-v1-vs-v2.png)):
   - T036 (hoàn tiền 6.8tr, không VIP): v1 `9f6202c22754e06262af31d0273555ff` escalate sai → v2 `bdac6da79128afed5dd9e78317e2f1d1` đúng hết.
   - T046 (VIP trễ 7 ngày): v1 `7b36df088a2a37dd339dc328cfb6fa3c` escalate sai → v2 `d0e162ae65f8f4e677299e46d50e1874` đúng hết.
@@ -112,8 +113,9 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
   - Giới hạn `temperature` hợp lệ cho task phân loại (ví dụ ≤ 0.3) như một check tĩnh trước khi eval.
   - Phát hành qua canary sticky (B1) trước khi lên 100%, kèm cảnh báo score production.
   - Commit message phải mô tả thay đổi pinned; "câu trả lời tự nhiên hơn" che giấu việc đổi temperature.
-- **PR có check `eval-gate` đỏ:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/2 · ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png)
-  - **Sai sót của tôi:** PR #2 đã bị merge nhầm (commit `313f311`) dù check đỏ, vì repo chưa bật branch protection nên nút Merge vẫn bấm được. Tác động: merge chỉ thêm `release/bundles/v3-hotfix.yaml` — file này `main` đã có với nội dung giống hệt từ commit CP5, nên `release/`, `src/`, `tests/` không đổi; `registry.json` vẫn `production -> v2`, vì merge một file bundle không dời nhãn (chỉ `release`/`rollback` mới làm). Tôi không force-push/revert để không viết lại lịch sử `main`. Đây chính là minh chứng cho mục phòng ngừa ở trên: CI đỏ mà không có required check thì vẫn merge được — phải bật branch protection cho `main`.
+- **PR có check `eval-gate` đỏ:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/4 — run https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/actions/runs/48969879777 (failure) · ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png). Không merge.
+  - PR #4 tái tạo PR hotfix gốc: `cp5-hotfix-recheck` (commit `6814131`, chính commit hotfix) → base `ci-base-cp5` (commit `27f1a88` = `main` sau PR #1, production v2). CI so v2 vs v3 → FAIL.
+  - **Sai sót của tôi:** PR hotfix gốc #2 (https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/2) **không có check** (Actions chưa bật) và đã bị merge nhầm (commit `313f311`) — không có gì chặn vì repo chưa bật Actions lẫn branch protection. Tác động: merge chỉ thêm `release/bundles/v3-hotfix.yaml` — file này `main` đã có với nội dung giống hệt từ commit CP5, nên `release/`, `src/`, `tests/` không đổi; `registry.json` vẫn `production -> v2`, vì merge một file bundle không dời nhãn (chỉ `release`/`rollback` mới làm). Tôi không force-push/revert để không viết lại lịch sử `main`. Đây chính là minh chứng cho mục phòng ngừa ở trên: CI đỏ mà không có required check thì vẫn merge được — phải bật branch protection cho `main`.
 
 ## 7. Bonus
 
@@ -136,6 +138,7 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
 - **Workflow Google ADK 2.x:** cú pháp `edges` khác cookbook cũ; đọc `google/adk/workflow/_graph.py` để biết `EdgeItem` là tuple chuỗi node → `edges=[("START", researcher, writer)]`.
 - **Giữ PR hotfix không bị merge:** cherry-pick commit hotfix về main fast-forward thành đúng commit của nhánh PR (GitHub sẽ coi PR là merged khi push main). Xử lý: đưa main về commit merge PR #1, lấy file bằng `git checkout cp5-hotfix -- release/bundles/v3-hotfix.yaml` và commit riêng (khác SHA).
 
+- **GitHub Actions chưa được bật:** PR #1 và #2 không có check nào (API Actions trả 0 run). Xử lý: bật Actions (Settings → Actions → General), tạo lại 2 PR với đúng commit cũ và base trỏ đúng trạng thái `main` lúc đó (PR #3 xanh, PR #4 đỏ). Trước khi mở PR, tôi chạy thử `ci` trong worktree tạm của từng nhánh để chắc kết quả PASS/FAIL.
 - **Merge nhầm PR hotfix #2:** xem mục 6. Bài học: check đỏ chỉ là cảnh báo nếu không cấu hình *required status check*; quy trình phát hành phải được thực thi bằng cấu hình (branch protection, quyền merge), không dựa vào việc người bấm nhớ quy định.
 
 ## 9. Tự đánh giá
