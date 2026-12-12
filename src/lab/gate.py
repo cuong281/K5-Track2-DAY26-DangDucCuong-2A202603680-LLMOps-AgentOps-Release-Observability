@@ -59,5 +59,40 @@ def decide(baseline: dict, candidate: dict, policy: dict) -> dict:
     Lưu ý: "score_drop" so với baseline chứ không so với một ngưỡng tuyệt đối, để bắt được trường hợp
     "tụt vài điểm nhưng vẫn trên ngưỡng" (slide §3, eval gate trong thực tế).
     """
-    # TODO CP3: hoàn thành hàm này. Dùng hàm check() ở trên để tạo từng check.
-    raise NotImplementedError("TODO CP3: decide")
+    base_result = {"policy_version": policy["policy_version"]}
+
+    # ---- Luật 1: bằng chứng (kiểm cho CẢ baseline và candidate, gom đủ mọi thiếu sót) ----
+    evidence_problems = []
+    for role, m in (("baseline", baseline), ("candidate", candidate)):
+        m = m or {}
+        missing = [k for k in REQUIRED_METRICS if m.get(k) is None]
+        if missing:
+            evidence_problems.append(f"{role}: thiếu metric {missing}")
+        if m.get("n") is not None and m["n"] < policy["min_samples"]:
+            evidence_problems.append(f"{role}: n={m['n']} < min_samples={policy['min_samples']}")
+        if m.get("judge_coverage") is not None and m["judge_coverage"] < policy["min_judge_coverage"] - EPS:
+            evidence_problems.append(f"{role}: judge_coverage={m['judge_coverage']} < "
+                                     f"min_judge_coverage={policy['min_judge_coverage']}")
+    for key in ("p95_latency_ms", "cost_per_item_usd"):
+        v = (baseline or {}).get(key)
+        if v is not None and not v > 0:
+            evidence_problems.append(f"baseline: {key}={v} phải > 0 để tính tỉ lệ")
+    if evidence_problems:
+        # Thiếu bằng chứng -> INCONCLUSIVE, ưu tiên hơn FAIL; không chạy check chất lượng.
+        return {"decision": "INCONCLUSIVE", **base_result, "checks": [], "reasons": evidence_problems}
+
+    # ---- Luật 2: đủ bằng chứng -> tính ĐỦ 5 check, không dừng ở check hỏng đầu tiên ----
+    absolute, relative = policy["absolute"], policy["relative"]
+    checks = [
+        check("json_valid_rate", candidate["json_valid_rate"], ">=", absolute["json_valid_rate_min"]),
+        check("tool_error_rate", candidate["tool_error_rate"], "<=", absolute["tool_error_rate_max"]),
+        check("score_drop", baseline["score"] - candidate["score"], "<=", relative["score_drop_max"]),
+        check("p95_latency_ratio", candidate["p95_latency_ms"] / baseline["p95_latency_ms"], "<=",
+              relative["p95_latency_ratio_max"]),
+        check("cost_ratio", candidate["cost_per_item_usd"] / baseline["cost_per_item_usd"], "<=",
+              relative["cost_ratio_max"]),
+    ]
+
+    # ---- Luật 3: có check hỏng -> FAIL (mỗi check hỏng một lý do), ngược lại PASS ----
+    reasons = [f"{c['name']}={c['value']:.4g} vi phạm {c['op']} {c['threshold']}" for c in checks if not c["ok"]]
+    return {"decision": "FAIL" if reasons else "PASS", **base_result, "checks": checks, "reasons": reasons}
