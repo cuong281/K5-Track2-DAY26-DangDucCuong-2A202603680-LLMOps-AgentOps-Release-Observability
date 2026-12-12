@@ -6,7 +6,7 @@
 
 - Họ tên: Đặng Đức Cường
 - MSSV (trùng `student.yaml`): 2A202603680
-- Email: [ĐIỀN]
+- Email: cuong28012k4@gmail.com
 - Link repository: https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability
 - Dataset version (in ra khi chạy `eval`): `ds-5b94df433e` (main, 20 ticket) · `ds-f13c2ae44c` (peak)
 - Hệ điều hành / Python: Windows 11 Pro / Python 3.11.9 · google-adk 2.16.1 · langfuse 4.18.0 · Gemini `gemini-3.5-flash`
