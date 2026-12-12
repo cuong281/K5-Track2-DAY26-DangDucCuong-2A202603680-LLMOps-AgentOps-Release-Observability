@@ -112,7 +112,8 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
   - Giới hạn `temperature` hợp lệ cho task phân loại (ví dụ ≤ 0.3) như một check tĩnh trước khi eval.
   - Phát hành qua canary sticky (B1) trước khi lên 100%, kèm cảnh báo score production.
   - Commit message phải mô tả thay đổi pinned; "câu trả lời tự nhiên hơn" che giấu việc đổi temperature.
-- **PR có check `eval-gate` đỏ:** [ĐIỀN link PR cp5-hotfix] · ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png)
+- **PR có check `eval-gate` đỏ:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/2 · ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png)
+  - **Sai sót của tôi:** PR #2 đã bị merge nhầm (commit `313f311`) dù check đỏ, vì repo chưa bật branch protection nên nút Merge vẫn bấm được. Tác động: merge chỉ thêm `release/bundles/v3-hotfix.yaml` — file này `main` đã có với nội dung giống hệt từ commit CP5, nên `release/`, `src/`, `tests/` không đổi; `registry.json` vẫn `production -> v2`, vì merge một file bundle không dời nhãn (chỉ `release`/`rollback` mới làm). Tôi không force-push/revert để không viết lại lịch sử `main`. Đây chính là minh chứng cho mục phòng ngừa ở trên: CI đỏ mà không có required check thì vẫn merge được — phải bật branch protection cho `main`.
 
 ## 7. Bonus
 
@@ -134,6 +135,8 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
 - **PowerShell không mở rộng wildcard** (`--candidate submission/reports/eval-v1-temp-*.json` → `OSError: [Errno 22] Invalid argument`): truyền tên file đầy đủ.
 - **Workflow Google ADK 2.x:** cú pháp `edges` khác cookbook cũ; đọc `google/adk/workflow/_graph.py` để biết `EdgeItem` là tuple chuỗi node → `edges=[("START", researcher, writer)]`.
 - **Giữ PR hotfix không bị merge:** cherry-pick commit hotfix về main fast-forward thành đúng commit của nhánh PR (GitHub sẽ coi PR là merged khi push main). Xử lý: đưa main về commit merge PR #1, lấy file bằng `git checkout cp5-hotfix -- release/bundles/v3-hotfix.yaml` và commit riêng (khác SHA).
+
+- **Merge nhầm PR hotfix #2:** xem mục 6. Bài học: check đỏ chỉ là cảnh báo nếu không cấu hình *required status check*; quy trình phát hành phải được thực thi bằng cấu hình (branch protection, quyền merge), không dựa vào việc người bấm nhớ quy định.
 
 ## 9. Tự đánh giá
 
