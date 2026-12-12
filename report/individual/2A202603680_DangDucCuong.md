@@ -143,8 +143,25 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md` (C1–C6, bonus): [ĐIỀN sau khi có đủ ảnh — gợi ý: C2–C5 có đủ report/audit/log; C1, C6 phụ thuộc ảnh trace và link]
-- Điều tôi học được nhiều nhất: [ĐIỀN]
+- Điểm tự chấm theo `RUBRIC.md`:
+
+| Tiêu chí | Tự chấm | Lý do |
+|---|---:|---|
+| C1 — Trace agent ADK | 9/10 | Đủ 4 ảnh trace (span tool, tags `google-adk`/`cookbook`, span `researcher`/`writer`, score `user-feedback`), giải thích `run_async` dẫn 2 trace id. Ảnh Example 2 chưa mở tab Metadata; `example=named-trace` được chứng minh qua `langfuse-api-evidence.md`. |
+| C2 — Release unit và baseline | 14/15 | 3/3 test digest công khai pass; registry + report v1 do CLI sinh; field yếu nhất escalate 65% với 3 trace. Thiếu ảnh lọc theo version (thay bằng bảng 80 trace `v1-417e8368` lấy qua API). |
+| C3 — Eval gate | 25/25 | 3/3 test công khai + 16 ca biên tự kiểm đều đúng; có lần INCONCLUSIVE (n=10) và FAIL (temperature 0.9, score_drop 0.0667), giải thích bằng số của tôi. Chưa biết kết quả test ẩn. |
+| C4 — Candidate và phát hành | 18/20 | Test release pass; v2 PASS gate, nhắm đúng escalate/priority (65→95%, 75→100%), nêu đánh đổi cost ×1.55 / latency ×1.09; audit `paused` → `promoted`. Check xanh lấy từ PR tái tạo #3 vì PR gốc #1 không chạy CI; thiếu ảnh so trace v1/v2 (có trong `langfuse-api-evidence.md`). |
+| C5 — Sự cố hotfix | 17/20 | Hotfix đúng bản `make-fault` (temperature 0.2→1.0), BLOCKED; nguyên nhân gốc có diff + check `score_drop` 0.1167 + 3 trace; override có reason + ticket INC-2612, rollback ~8 s về v2; trả lời câu ngưỡng tuyệt đối bằng số. Trừ điểm vì PR hotfix gốc #2 không có check và bị merge nhầm; check đỏ lấy từ PR tái tạo #4. |
+| C6 — Báo cáo và nộp bài | 8/10 | Repo, báo cáo đúng tên; mọi JSON do CLI sinh và đã commit; khó khăn ghi cụ thể. Thiếu một số ảnh trace Langfuse. |
+| **Tổng điểm chính** | **91/100** | |
+| B1 — Canary sticky | 5/5 | `assign`/`abort` theo docstring; 4 test tự viết, đã kiểm chứng test FAIL khi `assign` bốc thăm lại. |
+| B2 — Drift | 5/5 | `psi(e,e)=0`; PSI 0.2748 (`drift`); cùng bundle v2 nhưng score 96.7% → 86.7% trên dữ liệu cao điểm; đề xuất ngưỡng 2 điều kiện. |
+
+- Điều tôi học được nhiều nhất:
+  - **"Điểm cao" chưa đủ để phát hành; phải "đủ bằng chứng và không tệ hơn production".** Hotfix v3 có JSON hợp lệ 100%, không lỗi tool, latency và cost không đổi — mọi ngưỡng tuyệt đối đều đạt — nhưng vẫn kém v2 11.67 điểm. Chỉ so với baseline mới bắt được. Tương tự, bản v2 với judge coverage 65% trông rất tốt (97.4%) nhưng vẫn phải PAUSED.
+  - **Release unit có digest làm rollback trở thành việc dời nhãn.** Vì version bất biến, quay về v2 chỉ mất ~8 giây và chắc chắn đúng thứ đã từng chạy; sửa `v1.yaml` tại chỗ thì hệ thống từ chối ngay.
+  - **Quy trình phải được thực thi bằng cấu hình, không bằng trí nhớ.** Repo của tôi chưa bật Actions và branch protection nên PR hotfix không có check và vẫn bị merge — đúng kiểu sự cố "đổi lúc 23h không ai chặn" trong đề. Từ nay tôi sẽ bật required check `eval-gate` trước khi làm bất cứ thứ gì khác.
+  - **Trace gắn version giúp tìm nguyên nhân nhanh:** lọc `cand-0d9313b5` và so cùng ticket (T036, T046) với v2 là thấy ngay escalate bị đảo, nối thẳng về trường `temperature` trong diff.
 
 ## 10. Tài liệu tham khảo
 
