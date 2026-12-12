@@ -80,7 +80,7 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
   - `rel-d3f62b421e` — `release --candidate v2.yaml` → **PROMOTED**, 5/5 check OK, production v1 → v2 ([log](../../submission/evidence/cp4-release-promoted.txt), report `submission/reports/rel-d3f62b421e-*.json`).
 - **PR có check `eval-gate` xanh:** https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/pull/3 — run https://github.com/cuong281/K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability/actions/runs/48969816026 (Success) · ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
   - PR gốc #1 (`cp4-v2` → `main`) đã merge nhưng **không có check** vì lúc đó repo chưa bật GitHub Actions (số run = 0). Sau khi bật Actions, tôi tái tạo đúng PR đó: PR #3 `cp4-v2-recheck` (commit `e053848`, chính commit đầu của PR #1) → base `ci-base-cp4` (commit `6768f79` = `main` trước PR #1, production v1). CI so v1 vs v2 → PASS.
-- **So sánh trace v1 và v2 trên cùng ticket** (release `rel-d3f62b421e`, ảnh [cp4-trace-v1-vs-v2.png](../../submission/evidence/cp4-trace-v1-vs-v2.png)):
+- **So sánh trace v1 và v2 trên cùng ticket** (release `rel-d3f62b421e`, ảnh [v1 T036](../../submission/evidence/cp4-trace-v1-T036.png) và [v2 T036](../../submission/evidence/cp4-trace-v2-T036.png)):
   - T036 (hoàn tiền 6.8tr, không VIP): v1 `9f6202c22754e06262af31d0273555ff` escalate sai → v2 `bdac6da79128afed5dd9e78317e2f1d1` đúng hết.
   - T046 (VIP trễ 7 ngày): v1 `7b36df088a2a37dd339dc328cfb6fa3c` escalate sai → v2 `d0e162ae65f8f4e677299e46d50e1874` đúng hết.
 
@@ -150,10 +150,10 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
 | C1 — Trace agent ADK | 9/10 | Đủ 4 ảnh trace (span tool, tags `google-adk`/`cookbook`, span `researcher`/`writer`, score `user-feedback`), giải thích `run_async` dẫn 2 trace id. Ảnh Example 2 chưa mở tab Metadata; `example=named-trace` được chứng minh qua `langfuse-api-evidence.md`. |
 | C2 — Release unit và baseline | 15/15 | 3/3 test digest công khai pass; registry + report v1 do CLI sinh, chạy lại khớp; ảnh Langfuse lọc riêng version `v1-417e8368`; field yếu nhất escalate 65% với 3 trace; giải thích vì sao version bất biến bằng thí nghiệm sửa `v1.yaml`. |
 | C3 — Eval gate | 25/25 | 3/3 test công khai + 16 ca biên tự kiểm đều đúng; có lần INCONCLUSIVE (n=10) và FAIL (temperature 0.9, score_drop 0.0667), giải thích bằng số của tôi. Chưa biết kết quả test ẩn. |
-| C4 — Candidate và phát hành | 18/20 | Test release pass; v2 PASS gate, nhắm đúng escalate/priority (65→95%, 75→100%), nêu đánh đổi cost ×1.55 / latency ×1.09; audit `paused` → `promoted`. Check xanh lấy từ PR tái tạo #3 vì PR gốc #1 không chạy CI; thiếu ảnh so trace v1/v2 (có trong `langfuse-api-evidence.md`). |
+| C4 — Candidate và phát hành | 18/20 | Test release pass; v2 PASS gate, nhắm đúng escalate/priority (65→95%, 75→100%), nêu đánh đổi cost ×1.55 / latency ×1.09; audit `paused` → `promoted`. Ảnh so trace T036 v1 (`escalate=true`, sai) vs v2 (`false`, đúng). Trừ điểm vì check xanh lấy từ PR tái tạo #3 — PR gốc #1 không chạy CI. |
 | C5 — Sự cố hotfix | 17/20 | Hotfix đúng bản `make-fault` (temperature 0.2→1.0), BLOCKED; nguyên nhân gốc có diff + check `score_drop` 0.1167 + 3 trace; override có reason + ticket INC-2612, rollback ~8 s về v2; trả lời câu ngưỡng tuyệt đối bằng số. Trừ điểm vì PR hotfix gốc #2 không có check và bị merge nhầm; check đỏ lấy từ PR tái tạo #4. |
-| C6 — Báo cáo và nộp bài | 8/10 | Repo, báo cáo đúng tên; mọi JSON do CLI sinh và đã commit; khó khăn ghi cụ thể. Thiếu ảnh so trace v1/v2 và ảnh trace hotfix (có trace id + output trong `langfuse-api-evidence.md`). |
-| **Tổng điểm chính** | **92/100** | |
+| C6 — Báo cáo và nộp bài | 9/10 | Repo, báo cáo đúng tên; mọi JSON do CLI sinh và đã commit; đủ ảnh trace và ảnh PR, kèm `langfuse-api-evidence.md`; khó khăn ghi cụ thể. Trace để private, chấm qua ảnh + trace id. |
+| **Tổng điểm chính** | **93/100** | |
 | B1 — Canary sticky | 5/5 | `assign`/`abort` theo docstring; 4 test tự viết, đã kiểm chứng test FAIL khi `assign` bốc thăm lại. |
 | B2 — Drift | 5/5 | `psi(e,e)=0`; PSI 0.2748 (`drift`); cùng bundle v2 nhưng score 96.7% → 86.7% trên dữ liệu cao điểm; đề xuất ngưỡng 2 điều kiện. |
 
