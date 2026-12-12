@@ -9,10 +9,19 @@
       "commit_message": "v1 baseline production",
       "created_at": "2026-12-12T10:24:41+00:00",
       "langfuse_version": 1
+    },
+    {
+      "version": 2,
+      "digest": "sha256:1b63a696152f7fe6",
+      "bundle_path": "release/bundles/v2.yaml",
+      "model": "logix-mini",
+      "commit_message": "v2: thêm luật escalate rõ ràng (chỉ escalate khi khách doanh nghiệp VIP có sự cố P1) để sửa escalate_acc 65% ở v1 (over-escalate ticket thường như T036, T040; bỏ sót VIP như T046); thêm luật P1/P2/P3 cho priority_acc 75%; thêm 2 ví dụ. Giữ model logix-mini, temperature 0.2.",
+      "created_at": "2026-12-12T10:36:03+00:00",
+      "langfuse_version": 2
     }
   ],
   "labels": {
-    "production": 1
+    "production": 2
   },
   "label_history": [
     {
@@ -21,6 +30,13 @@
       "to": 1,
       "at": "2026-12-12T10:24:42+00:00",
       "reason": "bootstrap"
+    },
+    {
+      "label": "production",
+      "from": 1,
+      "to": 2,
+      "at": "2026-12-12T10:36:12+00:00",
+      "reason": "gate PASS (rel-d3f62b421e)"
     }
   ]
 }
