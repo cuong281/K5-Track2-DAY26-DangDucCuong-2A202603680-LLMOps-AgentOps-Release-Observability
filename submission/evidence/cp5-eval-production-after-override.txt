@@ -1,0 +1,6 @@
+# 2026-12-12 18:00:14 +0700
+$ python src/run.py eval --label production
+v3-hotfix.yaml [sha256:0d9313b5260d0c0d] dataset ds-5b94df433e
+  n=20 (chấm 20, coverage 100.0%) | score 85.0% [cat 90.0%, pri 90.0%, esc 75.0%] | json_valid 100.0% | tool_err 0.0% | p95 1175 ms | cost/item $0.000099
+  report: C:\VinUni_Lab\Lab_Track2\K5-Track2-DAY26-DangDucCuong-2A202603680-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v3-hotfix-0d9313b5.json
+exit code: 0

@@ -1,0 +1,18 @@
+# 2026-12-12 18:00:40 +0700
+$ python src/run.py rollback --to-version 2 --reason "Regression sau override: score 96.7% -> 85.0%, escalate 95% -> 75% do temperature 0.2 -> 1.0" --ticket INC-2612
+Đã rollback: production -> v2 (release rel-c55f053117)
+exit code: 0
+thời gian rollback: 7.84736 giây
+
+$ python src/run.py status
+production -> v2 sha256:1b63a696152f7fe6 (release/bundles/v2.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production
+  v2 sha256:1b63a696152f7fe6 logix-mini release/bundles/v2.yaml | v2: thêm luật escalate rõ ràng (chỉ escalate khi khách doanh nghiệp VIP có sự cố P1) để sửa escalate_acc 65% ở v1 (over-escalate ticket thường như T036, T040; bỏ sót VIP như T046); thêm luật P1/P2/P3 cho priority_acc 75%; thêm 2 ví dụ. Giữ model logix-mini, temperature 0.2. <- production
+  v3 sha256:0d9313b5260d0c0d logix-mini release/bundles/v3-hotfix.yaml | Câu trả lời tự nhiên, bớt máy móc cho đội CSKH
+
+Audit gần nhất:
+  2026-12-12T10:36:03+00:00 rel-3fde7e25f2 INCONCLUSIVE paused             v2 -> production v1
+  2026-12-12T10:36:12+00:00 rel-d3f62b421e PASS         promoted           v2 -> production v2
+  2026-12-12T10:59:50+00:00 rel-6f28e79244 FAIL         blocked            v3 -> production v2
+  2026-12-12T11:00:14+00:00 rel-1359022c5e FAIL         override-promoted  v3 -> production v3
+  2026-12-12T11:00:47+00:00 rel-c55f053117 ROLLBACK     rolled-back        v2 -> production v2

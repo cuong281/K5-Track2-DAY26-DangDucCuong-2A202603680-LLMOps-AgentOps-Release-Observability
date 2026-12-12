@@ -18,6 +18,15 @@
       "commit_message": "v2: thêm luật escalate rõ ràng (chỉ escalate khi khách doanh nghiệp VIP có sự cố P1) để sửa escalate_acc 65% ở v1 (over-escalate ticket thường như T036, T040; bỏ sót VIP như T046); thêm luật P1/P2/P3 cho priority_acc 75%; thêm 2 ví dụ. Giữ model logix-mini, temperature 0.2.",
       "created_at": "2026-12-12T10:36:03+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:0d9313b5260d0c0d",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Câu trả lời tự nhiên, bớt máy móc cho đội CSKH",
+      "created_at": "2026-12-12T10:59:49+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T10:36:12+00:00",
       "reason": "gate PASS (rel-d3f62b421e)"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T11:00:13+00:00",
+      "reason": "override emergency-promotion-v1: Sales yêu cầu phát hành gấp tối nay cho đội CSKH dù gate FAIL (INC-2612, rel-1359022c5e)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T11:00:42+00:00",
+      "reason": "rollback: Regression sau override: score 96.7% -> 85.0%, escalate 95% -> 75% do temperature 0.2 -> 1.0 (INC-2612)"
     }
   ]
 }
