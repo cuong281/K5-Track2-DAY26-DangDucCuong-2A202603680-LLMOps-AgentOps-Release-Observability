@@ -13,16 +13,16 @@
 
 ## 2. CP1 — Trace agent ADK
 
-Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Script chạy hết, in `Scored trace_id: 011c0814903f9c62d98872cdee97a42a`.
+Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Script chạy hết, in `Scored trace_id: 011c0814903f9c62d98872cdee97a42a`. Cây span, token, metadata và score của cả 4 trace (lấy qua Langfuse API) ở [`langfuse-api-evidence.md`](../../submission/evidence/langfuse-api-evidence.md).
 
 | Example | Trace | Trace id | Bằng chứng |
 |---|---|---|---|
-| 1 — tool call | span `say_hello`, trả lời `Hello Langfuse 👋` | [ĐIỀN] | [cp1-trace-example1.png](../../submission/evidence/cp1-trace-example1.png) |
-| 2 — tên/tag/metadata | `hello-agent-request`, tags `google-adk`, `cookbook`, metadata `example=named-trace` | [ĐIỀN] | [cp1-trace-named.png](../../submission/evidence/cp1-trace-named.png) |
-| 3 — multi-agent | `research-pipeline`: span `researcher` → `writer`, writer tóm tắt đúng 2 ý researcher tìm (qua `state["research_facts"]`) | [ĐIỀN] | [cp1-trace-pipeline.png](../../submission/evidence/cp1-trace-pipeline.png) |
-| 4 — score | `adk-request`, score `user-feedback = 1` (NUMERIC, "The answer was helpful.") | `011c0814903f9c62d98872cdee97a42a` | [cp1-trace-score.png](../../submission/evidence/cp1-trace-score.png) |
+| 1 — tool call | span `say_hello`, trả lời `Hello Langfuse 👋` | `6747125269b699b4389891ab87922b4b` | [cp1-trace-example1.png](../../submission/evidence/cp1-trace-example1.png) |
+| 2 — tên/tag/metadata | `hello-agent-request`, tags `google-adk`, `cookbook`, metadata `example=named-trace` | `963215208d93141ab15bb6d16a9e1bc6` | [cp1-trace-named.png](../../submission/evidence/cp1-trace-named.png) |
+| 3 — multi-agent | `research-pipeline`: span `researcher` → `writer`, writer tóm tắt đúng 2 ý researcher tìm (qua `state["research_facts"]`) | `80fd8b1d9c7b28483416248ff7358ed2` | [cp1-trace-pipeline.png](../../submission/evidence/cp1-trace-pipeline.png) |
+| 4 — score | `adk-request`, score `user-feedback = 1` (NUMERIC, "The answer was helpful.", score id `4a1826cab4e744e4`) | `011c0814903f9c62d98872cdee97a42a` | [cp1-trace-score.png](../../submission/evidence/cp1-trace-score.png) |
 
-**Vì sao Example 2 phải dùng `run_async()`:** `propagate_attributes(...)` ghi tên trace/tags/metadata vào **OTel context**, vốn dựa trên `contextvars` của Python (gắn với luồng thực thi hiện tại). `runner.run()` là wrapper đồng bộ: bên trong nó chạy agent async trên một thread/event loop khác, context của khối `with` không được mang sang, nên span sinh ra không có các attribute đó. `runner.run_async()` chạy ngay trong event loop và context hiện tại nên mọi span con (agent, LLM, tool) đều thừa hưởng. Bằng chứng: trace Example 1 (dùng `run()`) không có tên/tag tuỳ chỉnh, còn trace `hello-agent-request` (dùng `run_async()` trong `with propagate_attributes`) có đủ tags + metadata.
+**Vì sao Example 2 phải dùng `run_async()`:** `propagate_attributes(...)` ghi tên trace/tags/metadata vào **OTel context**, vốn dựa trên `contextvars` của Python (gắn với luồng thực thi hiện tại). `runner.run()` là wrapper đồng bộ: bên trong nó chạy agent async trên một thread/event loop khác, context của khối `with` không được mang sang, nên span sinh ra không có các attribute đó. `runner.run_async()` chạy ngay trong event loop và context hiện tại nên mọi span con (agent, LLM, tool) đều thừa hưởng. Bằng chứng: trace Example 1 `6747125269b699b4389891ab87922b4b` (dùng `run()`) không có tên/tag/metadata tuỳ chỉnh, còn trace `hello-agent-request` `963215208d93141ab15bb6d16a9e1bc6` (dùng `run_async()` trong `with propagate_attributes`) có đủ tags + metadata `example=named-trace` trên span LLM.
 
 ## 3. CP2 — Release unit và baseline
 
@@ -38,7 +38,7 @@ Log chạy: [`cp1-run-log.txt`](../../submission/evidence/cp1-run-log.txt). Scri
   - **T036** — trace `06fc48732f5d5b14531a85bee1f325e1`: "trả hàng thành công rồi mà tiền 6.800.000 đồng vẫn chưa về", gold `escalate=false`, output `escalate=true`.
   - **T040** — trace `eec4bf557509c981b0c3e16c30234c6a`: màn hình 27 inch vỡ, 2.900.000 đồng, không VIP, gold `false`, output `true`.
   - **T046** — trace `9ff4ba1a6ba8459a6eabdb071c0bfcd7`: khách doanh nghiệp VIP, trễ 7 ngày, gold `true`, output `false`.
-  - Ảnh lọc theo version `v1-417e8368`: [cp2-langfuse-filter-v1.png](../../submission/evidence/cp2-langfuse-filter-v1.png)
+  - Mọi trace eval mang version bundle (80 trace `v1-417e8368`, xem bảng trong [`langfuse-api-evidence.md`](../../submission/evidence/langfuse-api-evidence.md)). Ảnh lọc theo version `v1-417e8368`: [cp2-langfuse-filter-v1.png](../../submission/evidence/cp2-langfuse-filter-v1.png)
 - **Sửa `v1.yaml` sau khi đã đăng ký** ([`cp2-tamper-v1.txt`](../../submission/evidence/cp2-tamper-v1.txt)): đổi temperature 0.2 → 0.3 rồi `eval --label production` → bị từ chối: digest `sha256:f749318531a3be89` khác `sha256:417e8368e80dc27a` trong registry. Đã hoàn tác bằng `git checkout`. Như vậy là đúng vì "v1" phải luôn chỉ đúng một nội dung: nếu sửa được tại chỗ thì rollback về v1 không còn khôi phục đúng thứ đã chạy, và không ai biết production đang chạy bản nào — đúng sự cố trong đề. Version bất biến; nhãn `production` mới là thứ di động. Muốn đổi thì tạo bundle mới.
 
 ## 4. CP3 — Eval gate
