@@ -1,0 +1,11 @@
+$ python src/run.py release --candidate release/bundles/v2.yaml --judge-timeout 0.3
+baseline : n=20 (chấm 13, coverage 65.0%) | score 82.1% [cat 100.0%, pri 76.9%, esc 69.2%] | json_valid 100.0% | tool_err 0.0% | p95 1071 ms | cost/item $0.000064
+candidate: n=20 (chấm 13, coverage 65.0%) | score 97.4% [cat 100.0%, pri 100.0%, esc 92.3%] | json_valid 100.0% | tool_err 0.0% | p95 1163 ms | cost/item $0.000099
+
+GATE (gate-v1): INCONCLUSIVE
+  - baseline: judge_coverage=0.65 < min_judge_coverage=0.9
+  - candidate: judge_coverage=0.65 < min_judge_coverage=0.9
+
+=> PAUSED | release rel-3fde7e25f2 | candidate v2 | production hiện tại: v1
+   evidence: {'baseline': 'submission/reports/rel-3fde7e25f2-baseline.json', 'candidate': 'submission/reports/rel-3fde7e25f2-candidate.json', 'gate': 'submission/reports/rel-3fde7e25f2-gate.json'}
+exit code: 0
